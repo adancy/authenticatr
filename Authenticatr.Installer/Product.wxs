@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <Package Name="Authenticatr"
+           Manufacturer="Lothian Productions"
+           Version="1.0.0.0"
+           UpgradeCode="ab029e7c-8789-46f5-a9b6-9c247028c90c"
+           Language="1033"
+           InstallerVersion="500"
+           Scope="perMachine">
+
+    <SummaryInformation Description="Authenticatr Installer" Manufacturer="Lothian Productions" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Authenticatr is already installed." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Require .NET Framework 4.8 (the version all Authenticatr projects now target) -->
+	<PropertyRef Id="WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED" />
+    <Launch Condition="Installed OR WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED" Message="Authenticatr requires .NET Framework 4.8 or later. Please install it and run this installer again." />
+
+    <Feature Id="ProductFeature" Title="Authenticatr" Level="1">
+      <ComponentGroupRef Id="ServiceComponents" />
+      <ComponentGroupRef Id="ESqlCipherNativeComponents" />
+      <ComponentGroupRef Id="AdminComponents" />
+      <ComponentRef Id="ApplicationShortcutsComponent" />
+    </Feature>
+
+    <!-- Custom actions to install/start/stop/uninstall the Topshelf-hosted Windows service.
+         Topshelf self-registers via command line switches rather than the classic
+         System.Configuration.Install / ServiceInstaller model used by the old Verifide-based
+         installer, so these simply invoke the service executable with the relevant switch.
+         Topshelf's command-line parser only accepts a single verb per invocation (install,
+         start, stop, uninstall, etc.), so each verb must be run as its own custom action
+         rather than combined (e.g. "install start" is invalid and will fail/ignored). -->
+    <CustomAction Id="SetInstallServiceData"
+                  Property="InstallService"
+                  Value="&quot;[INSTALLFOLDER]Authenticatr.Service.exe&quot; install" />
+    <CustomAction Id="InstallService"
+                  BinaryRef="Wix4UtilCA_X86"
+                  DllEntry="WixQuietExec"
+                  Execute="deferred"
+                  Return="check"
+                  Impersonate="no" />
+
+    <CustomAction Id="SetStartServiceData"
+                  Property="StartService"
+                  Value="&quot;[INSTALLFOLDER]Authenticatr.Service.exe&quot; start" />
+    <CustomAction Id="StartService"
+                  BinaryRef="Wix4UtilCA_X86"
+                  DllEntry="WixQuietExec"
+                  Execute="deferred"
+                  Return="check"
+                  Impersonate="no" />
+
+    <CustomAction Id="SetStopServiceData"
+                  Property="StopService"
+                  Value="&quot;[INSTALLFOLDER]Authenticatr.Service.exe&quot; stop" />
+    <CustomAction Id="StopService"
+                  BinaryRef="Wix4UtilCA_X86"
+                  DllEntry="WixQuietExec"
+                  Execute="deferred"
+                  Return="ignore"
+                  Impersonate="no" />
+
+    <CustomAction Id="SetUninstallServiceData"
+                  Property="UninstallService"
+                  Value="&quot;[INSTALLFOLDER]Authenticatr.Service.exe&quot; uninstall" />
+    <CustomAction Id="UninstallService"
+                  BinaryRef="Wix4UtilCA_X86"
+                  DllEntry="WixQuietExec"
+                  Execute="deferred"
+                  Return="ignore"
+                  Impersonate="no" />
+
+    <InstallExecuteSequence>
+      <Custom Action="SetInstallServiceData" Before="InstallService" Condition="NOT Installed" />
+      <Custom Action="InstallService" After="InstallFiles" Condition="NOT Installed" />
+      <Custom Action="SetStartServiceData" After="InstallService" Condition="NOT Installed" />
+      <Custom Action="StartService" After="SetStartServiceData" Condition="NOT Installed" />
+      <Custom Action="SetStopServiceData" Before="RemoveFiles" Condition="Installed AND (REMOVE=&quot;ALL&quot; OR UPGRADINGPRODUCTCODE)" />
+      <Custom Action="StopService" After="SetStopServiceData" Condition="Installed AND (REMOVE=&quot;ALL&quot; OR UPGRADINGPRODUCTCODE)" />
+      <Custom Action="SetUninstallServiceData" After="StopService" Condition="Installed AND (REMOVE=&quot;ALL&quot; OR UPGRADINGPRODUCTCODE)" />
+      <Custom Action="UninstallService" After="SetUninstallServiceData" Condition="Installed AND (REMOVE=&quot;ALL&quot; OR UPGRADINGPRODUCTCODE)" />
+    </InstallExecuteSequence>
+    <WixVariable Id="WixUILicenseRtf" Value="$(sys.SOURCEFILEDIR)Installer.rtf" />
+    <ui:WixUI xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui" Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+
+  </Package>
+
+  <Fragment>
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="ManufacturerFolder" Name="Lothian Productions">
+        <Directory Id="INSTALLFOLDER" Name="Authenticatr">
+          <Directory Id="RuntimesFolder" Name="runtimes">
+            <Directory Id="RuntimesWinX86Folder" Name="win-x86">
+              <Directory Id="RuntimesWinX86NativeFolder" Name="native" />
+            </Directory>
+            <Directory Id="RuntimesWinX64Folder" Name="win-x64">
+              <Directory Id="RuntimesWinX64NativeFolder" Name="native" />
+            </Directory>
+            <Directory Id="RuntimesWinArmFolder" Name="win-arm">
+              <Directory Id="RuntimesWinArmNativeFolder" Name="native" />
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Authenticatr" />
+    </StandardDirectory>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="ServiceComponents" Directory="INSTALLFOLDER">
+      <Component Id="ServiceExecutable" Guid="*">
+        <File Id="AuthenticatrServiceExe" Source="$(var.Authenticatr.Service.TargetPath)" KeyPath="yes" />
+      </Component>
+      <Component Id="ServiceConfig" Guid="*">
+        <File Id="AuthenticatrServiceConfig" Source="$(var.Authenticatr.Service.TargetDir)Authenticatr.Service.exe.config" />
+      </Component>
+      <Component Id="CoreAssembly" Guid="*">
+        <File Id="AuthenticatrCoreDll" Source="$(var.Authenticatr.Service.TargetDir)Authenticatr.Core.dll" />
+      </Component>
+      <Component Id="TopshelfAssembly" Guid="*">
+        <File Id="TopshelfDll" Source="$(var.Authenticatr.Service.TargetDir)Topshelf.dll" />
+      </Component>
+      <Component Id="OtpSharpAssembly" Guid="*">
+        <File Id="OtpSharpDll" Source="$(var.Authenticatr.Service.TargetDir)OtpSharp.dll" />
+      </Component>
+      <Component Id="Base32Assembly" Guid="*">
+        <File Id="Base32Dll" Source="$(var.Authenticatr.Service.TargetDir)Base32.dll" />
+      </Component>
+      <Component Id="QRCoderAssembly" Guid="*">
+        <File Id="QRCoderDll" Source="$(var.Authenticatr.Service.TargetDir)QRCoder.dll" />
+      </Component>
+      <Component Id="MicrosoftDataSqliteAssembly" Guid="*">
+        <File Id="MicrosoftDataSqliteDll" Source="$(var.Authenticatr.Service.TargetDir)Microsoft.Data.Sqlite.dll" />
+      </Component>
+      <Component Id="SQLitePCLRawBatteriesAssembly" Guid="*">
+        <File Id="SQLitePCLRawBatteriesDll" Source="$(var.Authenticatr.Service.TargetDir)SQLitePCLRaw.batteries_v2.dll" />
+      </Component>
+      <Component Id="SQLitePCLRawCoreAssembly" Guid="*">
+        <File Id="SQLitePCLRawCoreDll" Source="$(var.Authenticatr.Service.TargetDir)SQLitePCLRaw.core.dll" />
+      </Component>
+      <Component Id="SQLitePCLRawProviderAssembly" Guid="*">
+        <File Id="SQLitePCLRawProviderDll" Source="$(var.Authenticatr.Service.TargetDir)SQLitePCLRaw.provider.dynamic_cdecl.dll" />
+      </Component>
+      <Component Id="ESqlCipherAssembly" Guid="*">
+        <File Id="ESqlCipherDll" Source="$(var.Authenticatr.Service.TargetDir)e_sqlcipher.dll" />
+      </Component>
+      <Component Id="SystemBuffersAssembly" Guid="*">
+        <File Id="SystemBuffersDll" Source="$(var.Authenticatr.Service.TargetDir)System.Buffers.dll" />
+      </Component>
+      <Component Id="SystemMemoryAssembly" Guid="*">
+        <File Id="SystemMemoryDll" Source="$(var.Authenticatr.Service.TargetDir)System.Memory.dll" />
+      </Component>
+      <Component Id="SystemNumericsVectorsAssembly" Guid="*">
+        <File Id="SystemNumericsVectorsDll" Source="$(var.Authenticatr.Service.TargetDir)System.Numerics.Vectors.dll" />
+      </Component>
+      <Component Id="SystemRuntimeCompilerServicesUnsafeAssembly" Guid="*">
+        <File Id="SystemRuntimeCompilerServicesUnsafeDll" Source="$(var.Authenticatr.Service.TargetDir)System.Runtime.CompilerServices.Unsafe.dll" />
+      </Component>
+      <!-- No database is installed. The service or Admin app creates it on first run in
+           %ProgramData%\Lothian Productions\Authenticatr, encrypted with a key unique to the machine. -->
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="ESqlCipherNativeComponents">
+      <Component Id="ESqlCipherNativeX86" Directory="RuntimesWinX86NativeFolder" Guid="6f1a9c3e-2b7d-4e4a-9c2a-1a2b3c4d5e6f">
+        <File Id="ESqlCipherNativeDllX86" Source="$(var.Authenticatr.Service.TargetDir)runtimes\win-x86\native\e_sqlcipher.dll" />
+      </Component>
+      <Component Id="ESqlCipherNativeX64" Directory="RuntimesWinX64NativeFolder" Guid="7a2b0d4f-3c8e-4f5b-8d3b-2b3c4d5e6f7a">
+        <File Id="ESqlCipherNativeDllX64" Source="$(var.Authenticatr.Service.TargetDir)runtimes\win-x64\native\e_sqlcipher.dll" />
+      </Component>
+      <Component Id="ESqlCipherNativeArm" Directory="RuntimesWinArmNativeFolder" Guid="8b3c1e5a-4d9f-4a6c-9e4c-3c4d5e6f7a8b">
+        <File Id="ESqlCipherNativeDllArm" Source="$(var.Authenticatr.Service.TargetDir)runtimes\win-arm\native\e_sqlcipher.dll" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="AdminComponents" Directory="INSTALLFOLDER">
+      <Component Id="AdminExecutable" Guid="*">
+        <File Id="AuthenticatrAdminExe" Source="$(var.Authenticatr.Admin.TargetPath)" KeyPath="yes" />
+      </Component>
+      <Component Id="AdminConfig" Guid="*">
+        <File Id="AuthenticatrAdminConfig" Source="$(var.Authenticatr.Admin.TargetDir)Authenticatr.Admin.exe.config" />
+      </Component>
+      <Component Id="AeroWizardAssembly" Guid="*">
+        <File Id="AeroWizardDll" Source="$(var.Authenticatr.Admin.TargetDir)AeroWizard.dll" />
+      </Component>
+      <Component Id="AppIcon" Guid="*">
+        <File Id="AuthenticatrIco" Source="$(var.Authenticatr.Admin.ProjectDir)authenticatr.ico" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <Component Id="ApplicationShortcutsComponent" Directory="ApplicationProgramsFolder" Guid="*">
+      <Shortcut Id="AdminShortcut"
+                Name="Authenticatr Admin"
+                Description="Configure and manage Authenticatr"
+                Target="[INSTALLFOLDER]Authenticatr.Admin.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="AuthenticatrIcon" />
+      <RemoveFolder Id="CleanUpShortcutFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Lothian Productions\Authenticatr" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+    <Icon Id="AuthenticatrIcon" SourceFile="$(var.Authenticatr.Admin.ProjectDir)authenticatr.ico" />
+  </Fragment>
+
+</Wix>

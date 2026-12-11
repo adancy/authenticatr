@@ -1,0 +1,43 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37906.3
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Authenticatr.Core", "Authenticatr.Core\Authenticatr.Core.csproj", "{BA955724-5755-42D4-B20E-8C6DF88F0F9E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Authenticatr.Admin", "Authenticatr.Admin\Authenticatr.Admin.csproj", "{D9BBF8AC-FD52-4F5F-BE65-0AA27A14DA2A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Authenticatr.Service", "Authenticatr.Service\Authenticatr.Service.csproj", "{EC8B5669-3F4D-45DB-8FAF-E4103AB5C00A}"
+EndProject
+Project("{B7DD6F7E-DEF8-4E67-B5B7-07EF123DB6F0}") = "Authenticatr.Installer", "Authenticatr.Installer\Authenticatr.Installer.wixproj", "{16A6E23B-B59E-4618-9FDB-1812BB168D51}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BA955724-5755-42D4-B20E-8C6DF88F0F9E}.Debug|x64.ActiveCfg = Debug|x64
+		{BA955724-5755-42D4-B20E-8C6DF88F0F9E}.Debug|x64.Build.0 = Debug|x64
+		{BA955724-5755-42D4-B20E-8C6DF88F0F9E}.Release|x64.ActiveCfg = Release|x64
+		{BA955724-5755-42D4-B20E-8C6DF88F0F9E}.Release|x64.Build.0 = Release|x64
+		{D9BBF8AC-FD52-4F5F-BE65-0AA27A14DA2A}.Debug|x64.ActiveCfg = Debug|x64
+		{D9BBF8AC-FD52-4F5F-BE65-0AA27A14DA2A}.Debug|x64.Build.0 = Debug|x64
+		{D9BBF8AC-FD52-4F5F-BE65-0AA27A14DA2A}.Release|x64.ActiveCfg = Release|x64
+		{D9BBF8AC-FD52-4F5F-BE65-0AA27A14DA2A}.Release|x64.Build.0 = Release|x64
+		{EC8B5669-3F4D-45DB-8FAF-E4103AB5C00A}.Debug|x64.ActiveCfg = Debug|x64
+		{EC8B5669-3F4D-45DB-8FAF-E4103AB5C00A}.Debug|x64.Build.0 = Debug|x64
+		{EC8B5669-3F4D-45DB-8FAF-E4103AB5C00A}.Release|x64.ActiveCfg = Release|x64
+		{EC8B5669-3F4D-45DB-8FAF-E4103AB5C00A}.Release|x64.Build.0 = Release|x64
+		{16A6E23B-B59E-4618-9FDB-1812BB168D51}.Debug|x64.ActiveCfg = Debug|x64
+		{16A6E23B-B59E-4618-9FDB-1812BB168D51}.Debug|x64.Build.0 = Debug|x64
+		{16A6E23B-B59E-4618-9FDB-1812BB168D51}.Release|x64.ActiveCfg = Release|x64
+		{16A6E23B-B59E-4618-9FDB-1812BB168D51}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {F510D902-1EAB-4AE4-8AE8-5B87CDE43B5B}
+	EndGlobalSection
+EndGlobal
